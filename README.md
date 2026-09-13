@@ -5,7 +5,7 @@ Cloudflare Pages 배포를 염두에 둔 가장 기본적인 정적 웹 앱입�
 화면에는 다음 문구를 표시합니다.
 
 - 제목: **Hello World!**
-- 본문: **I'm Jae Seung Lee**
+- 본문: **I'm Jeong Won-Seo**
 
 ## 프로젝트 구조
 
