@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  This is a static HTML application, so a browser can render it directly.
+  Cloudflare Pages serves this top-level index.html file at the site's root URL.
+-->
+<html lang="en">
+  <head>
+    <!-- Use the standard Unicode character set so text is displayed consistently. -->
+    <meta charset="UTF-8" />
+
+    <!--
+      Match the page width to the device width. This keeps the layout readable on
+      phones instead of rendering a desktop-sized page and shrinking it afterward.
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- The browser tab title and a short description for search engines. -->
+    <title>Hello World!</title>
+    <meta
+      name="description"
+      content="A simple Hello World page by Jae Seung Lee."
+    />
+
+    <!-- Keep all visual styling in one separate file so it is easy to change. -->
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <!--
+      <main> identifies the page's primary content for browsers and assistive
+      technologies. The card groups the title and introduction as one unit.
+    -->
+    <main class="page">
+      <section class="card" aria-labelledby="page-title">
+        <h1 id="page-title">Hello World!</h1>
+        <p>I'm Jae Seung Lee</p>
+      </section>
+    </main>
+  </body>
+</html>
