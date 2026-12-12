@@ -1,0 +1,18 @@
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+import {decodeGeometry,geometryRings,ringsPath} from './spatial-source.mjs';
+const root=fileURLToPath(new URL('..',import.meta.url));
+const research=path.resolve(process.argv[2]||path.join(root,'../../../스마트도시'));
+const dir=path.join(root,'public/data'),map=JSON.parse(readFileSync(path.join(dir,'map.json'),'utf8'));
+const db=new DatabaseSync(path.join(research,'QGIS/관악구_지도.gpkg'),{readOnly:true});
+const date=v=>v?String(v).slice(0,10):null;
+const projects=db.prepare('SELECT geom,구역명 AS name,사업유형 AS type,추진단계 AS stage,지정일 AS start,지정일의미 AS dateMeaning,조합설립취소일 AS canceled,해제일 AS end FROM 정비사업_현재_날짜보완 ORDER BY fid').all().map(r=>({name:r.name.trim(),type:r.type.trim(),stage:r.stage||'단계 미확인',start:date(r.start),dateMeaning:r.dateMeaning||null,canceled:date(r.canceled),end:date(r.end),path:ringsPath(geometryRings(decodeGeometry(r.geom)))}));
+const canceled=db.prepare('SELECT geom,사업명 AS name,사업유형 AS type,조합설립취소일 AS canceled,취소고시일 AS notice FROM 소규모정비_취소검토 ORDER BY fid').all().map(r=>({name:r.name,type:r.type,stage:'조합 취소 검토 참고 경계',canceled:date(r.canceled),notice:date(r.notice),path:ringsPath(geometryRings(decodeGeometry(r.geom))),caveat:'취소 검토용 참고 경계이며 취소 당시 확정 경계로 사용하지 않음.'}));
+const result={referenceDate:'2026-11-29',referenceLabel:'2026년 확보 자료',exported:'2026-12-12',legal:map.legalZones,projects,canceled,counts:{legal:map.legalZones.length,projects:projects.length,canceled:canceled.length,moa:projects.filter(p=>p.type==='모아타운').length,small:projects.filter(p=>/가로주택|소규모|자율주택/.test(p.type)).length},source:'QGIS 정비구역_판정근거 + 정비사업_현재_날짜보완 + 소규모정비_취소검토. 2026-11-29 최종 수정본과 건수 대조.',meaning:'법정 지정일·해제일로 판정하는 구역과 모아타운·후보지·소규모·취소 검토 참고 경계를 구분. 조합인가·관리계획 승인일을 법정 정비구역 지정일로 바꾸지 않음.'};
+writeFileSync(path.join(dir,'service-renewal.json'),JSON.stringify(result));
+const manifest=JSON.parse(readFileSync(path.join(dir,'manifest.json'),'utf8'));
+manifest.parcelService.renewalReference={date:result.referenceDate,label:result.referenceLabel,counts:result.counts,source:result.source,meaning:result.meaning,analysisYearsUnchanged:'2015–2025 분석과 기존 Gi*·정비 분류는 유지'};
+writeFileSync(path.join(dir,'manifest.json'),JSON.stringify(manifest));db.close();
+console.log(JSON.stringify(result.counts));
